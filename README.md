@@ -53,4 +53,4 @@ node node_modules/brain-games-shared/bin/hash-password.mjs
 
 - `brain-games-shared/config`：通用 `.env` 驗證 helper
 - `brain-games-shared/db`：SQLite 連線、備份 helper
-- `brain-games-shared/room`：WebSocket 房間基礎架構（風險最高，排最後）
+- `brain-games-shared/room`：即時房間事件與狀態廣播基礎架構（Server-Sent Events / SSE）
