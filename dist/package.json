@@ -8,10 +8,12 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "build": "node scripts/build.mjs dist"
+    "build": "node scripts/build.mjs dist",
+    "test": "node --test test/*.test.mjs"
   },
   "exports": {
-    "./admin-auth": "./src/admin-auth.mjs"
+    "./admin-auth": "./src/admin-auth.mjs",
+    "./http": "./src/http.mjs"
   },
   "bin": {
     "bgs-hash-password": "./bin/hash-password.mjs"

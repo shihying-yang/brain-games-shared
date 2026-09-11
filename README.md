@@ -37,6 +37,17 @@ import { hashPassword, verifyPassword, parseScryptHash, MIN_PASSWORD_LENGTH } fr
 
 這個格式與 `zhuyin-game`、`one-character-clue` 現有的 `scripts/hash-password.mjs` 完全相容。
 
+### `brain-games-shared/http`
+
+三款遊戲共用的 HTTP 基礎工具集中在這個模組：
+
+- Cookie 解析與 Cookie header 產生。
+- HMAC signed token 與 opaque token hash。
+- JSON response 與 request body 讀取（含大小限制與物件驗證選項）。
+- 記憶體內的 `RateLimiter`。
+
+需要依賴遊戲設定的薄包裝（例如 `COOKIE_SECRET`、`SECURE_COOKIES`、`MAX_BODY_BYTES`）仍留在各遊戲；共用模組不讀取任何遊戲的環境設定。
+
 ### CLI
 
 ```bash
