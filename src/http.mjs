@@ -1,9 +1,33 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 function defaultError(status, code) {
-  const error = new Error(code);
-  Object.assign(error, { status, code });
+  return httpError(status, code, code);
+}
+
+export function httpError(status, code, message, details) {
+  const error = new Error(message);
+  Object.assign(error, { status, code, details });
   return error;
+}
+
+/** Convert known and unknown errors into the common JSON API error envelope. */
+export function errorPayload(error, fallbackStatus = 500) {
+  const known = error && typeof error === "object" ? error : {};
+  const status = Number.isInteger(known.status) ? known.status : fallbackStatus;
+  const message = error instanceof Error ? error.message : "INTERNAL_ERROR";
+  const code = typeof known.code === "string"
+    ? known.code
+    : status < 500 ? message : "INTERNAL_ERROR";
+  return {
+    status,
+    payload: {
+      error: {
+        code,
+        message: status >= 500 ? "伺服器暫時發生錯誤" : message,
+        ...(status < 500 && known.details !== undefined ? { details: known.details } : {}),
+      },
+    },
+  };
 }
 
 /** Parse a Cookie header and ignore malformed individual cookie values. */
@@ -115,5 +139,30 @@ export class RateLimiter {
     }
     bucket.count += 1;
     return bucket.count <= max;
+  }
+}
+
+export function isAllowedRequestOrigin(
+  request,
+  { publicOrigin = "", nodeEnv = "development" } = {},
+) {
+  const origin = request.headers.origin;
+  if (!origin || (publicOrigin && origin === publicOrigin)) return true;
+  const host = request.headers.host;
+  if (!host) return false;
+  if (nodeEnv === "production") {
+    return publicOrigin ? origin === publicOrigin : origin === `https://${host}`;
+  }
+  const protocol = request.socket?.encrypted ? "https" : "http";
+  return origin === `${protocol}://${host}`;
+}
+
+export function assertSameOrigin(
+  request,
+  options = {},
+  errorFactory = httpError,
+) {
+  if (!isAllowedRequestOrigin(request, options)) {
+    throw errorFactory(403, "INVALID_ORIGIN", "請求來源不被允許");
   }
 }

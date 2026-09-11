@@ -44,9 +44,27 @@ import { hashPassword, verifyPassword, parseScryptHash, MIN_PASSWORD_LENGTH } fr
 - Cookie 解析與 Cookie header 產生。
 - HMAC signed token 與 opaque token hash。
 - JSON response 與 request body 讀取（含大小限制與物件驗證選項）。
+- 共用 HTTP 錯誤 envelope、same-origin 驗證與錯誤狀態轉換 helper。
 - 記憶體內的 `RateLimiter`。
 
 需要依賴遊戲設定的薄包裝（例如 `COOKIE_SECRET`、`SECURE_COOKIES`、`MAX_BODY_BYTES`）仍留在各遊戲；共用模組不讀取任何遊戲的環境設定。
+
+### `brain-games-shared/identity`
+
+三款遊戲共用玩家與房間識別規則：
+
+- `normalizeNickname(input)`：NFC 正規化、去除前後空白、合併連續空白，限制為 1–20 個 Unicode 字元，並拒絕控制字元。
+- `randomRoomCode()`：使用密碼學安全亂數產生六碼房間碼，排除容易混淆的 `0`、`O`、`1`、`I`、`L`。
+
+各遊戲的前端輸入欄位與 server validation 都必須遵循這個上限；不要在單一遊戲重新定義不同的暱稱規則。
+
+### `brain-games-shared/time`
+
+- `localDateKey(date, timezone)`：取得指定時區的本地日期。
+- `localWeekKey(date, timezone)`：取得以週日 00:00 開始的本地週期 key。
+- `localWeekKeyFromDateKey(localDate)`：把既有的本地日期資料安全轉成週日週期，供資料 migration 使用。
+
+預設時區是 `America/New_York`；遊戲可以用 `APP_TIMEZONE` 覆寫，但所有同一遊戲的資料與文件必須使用同一個設定。
 
 ### CLI
 

@@ -1,7 +1,7 @@
 {
   "name": "brain-games-shared",
   "version": "1.0.0",
-  "description": "Shared infrastructure helpers for the Brain Games series (admin auth, config helpers). Consumed via GitHub git dependency, not an npm registry package.",
+  "description": "Shared infrastructure helpers for the Brain Games series (admin auth, HTTP, identity, and time rules). Consumed via GitHub git dependency, not an npm registry package.",
   "type": "module",
   "private": true,
   "engines": {
@@ -13,7 +13,9 @@
   },
   "exports": {
     "./admin-auth": "./src/admin-auth.mjs",
-    "./http": "./src/http.mjs"
+    "./http": "./src/http.mjs",
+    "./identity": "./src/identity.mjs",
+    "./time": "./src/time.mjs"
   },
   "bin": {
     "bgs-hash-password": "./bin/hash-password.mjs"
