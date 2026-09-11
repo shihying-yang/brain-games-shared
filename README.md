@@ -16,6 +16,13 @@
 
 然後執行 `npm install`，npm 會直接 clone 這個公開 repo 的指定 tag，放到 `node_modules/brain-games-shared`。因為是公開 repo，`docker compose build` 不需要任何額外設定或 secret。
 
+## Build output
+
+Run npm run build to recreate the tracked dist/ directory. The directory mirrors
+the package files that can be consumed or published from this repository.
+dist/ is generated output: edit src/ or bin/ as the source of truth, then rebuild
+and commit the resulting dist/ changes together with the source changes.
+
 ## 模組
 
 ### `brain-games-shared/admin-auth`
