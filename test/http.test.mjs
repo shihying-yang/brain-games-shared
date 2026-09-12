@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import {
   cookieHeader,
   hashOpaqueToken,
+  isValidActionId,
   parseCookies,
   RateLimiter,
   readJson,
@@ -54,4 +55,11 @@ test("rate limiter resets after a window", () => {
   assert.equal(limiter.check("ip", 2, 60_000), true);
   assert.equal(limiter.check("ip", 2, 60_000), true);
   assert.equal(limiter.check("ip", 2, 60_000), false);
+});
+
+test("action ids use the shared bounded safe format", () => {
+  assert.equal(isValidActionId("action-id-000001"), true);
+  assert.equal(isValidActionId("short"), false);
+  assert.equal(isValidActionId("action id with spaces"), false);
+  assert.equal(isValidActionId("a".repeat(81)), false);
 });

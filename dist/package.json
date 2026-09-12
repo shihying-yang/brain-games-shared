@@ -1,7 +1,7 @@
 {
   "name": "brain-games-shared",
   "version": "1.0.0",
-  "description": "Shared infrastructure helpers for the Brain Games series (admin auth, HTTP, identity, and time rules). Consumed via GitHub git dependency, not an npm registry package.",
+  "description": "Shared infrastructure helpers for the Brain Games series (admin auth, HTTP, identity, and time rules). Consumed as a local sibling dependency or a pinned GitHub git dependency, not an npm registry package.",
   "type": "module",
   "private": true,
   "engines": {

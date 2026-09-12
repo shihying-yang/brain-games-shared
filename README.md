@@ -4,17 +4,24 @@
 
 ## 在遊戲 repo 裡引用
 
-在 `package.json` 的 `dependencies` 加一行（把 `vX.Y.Z` 換成實際要用的 tag）：
+本機四個 repository 的 canonical 開發方式是把 shared repo 放在遊戲 repo
+旁邊，使用 `file:../brain-games-shared`。這樣四款遊戲都直接使用同一份
+source；獨立 clone 或部署時，才改用 GitHub 的固定 tag。
+
+本機開發的 `package.json` 依賴如下：
 
 ```json
 {
   "dependencies": {
-    "brain-games-shared": "github:shihying-yang/brain-games-shared#v1.0.0"
+    "brain-games-shared": "file:../brain-games-shared"
   }
 }
 ```
 
-然後執行 `npm install`，npm 會直接 clone 這個公開 repo 的指定 tag，放到 `node_modules/brain-games-shared`。因為是公開 repo，`docker compose build` 不需要任何額外設定或 secret。
+在四個 repo 的同層目錄執行 `npm install`，npm 會建立本機依賴連結，
+不需要下載 registry 套件。若要讓某個獨立 checkout 固定 shared 版本，才
+把值改成例如 `github:shihying-yang/brain-games-shared#v1.0.0`，並在文件中
+記錄實際 tag；四個遊戲的 release/tag 編號不需要一致。
 
 ## Build output
 
@@ -45,7 +52,13 @@ import { hashPassword, verifyPassword, parseScryptHash, MIN_PASSWORD_LENGTH } fr
 - HMAC signed token 與 opaque token hash。
 - JSON response 與 request body 讀取（含大小限制與物件驗證選項）。
 - 共用 HTTP 錯誤 envelope、same-origin 驗證與錯誤狀態轉換 helper。
+- `isValidActionId(value)`：接受 12–80 個 ASCII 字元（`A–Z`、`a–z`、`0–9`、`_`、`-`）的重試識別碼。
 - 記憶體內的 `RateLimiter`。
+
+Action ID 只負責讓同一個請求安全重試；各遊戲仍必須在自己的 transaction
+中把它綁定到房間、玩家、遊戲／回合與動作類型。跨房間、跨玩家、跨回合或
+跨動作類型重用同一 ID 必須回傳 `ACTION_ID_REUSED`，不可回傳別人的個人化
+結果。
 
 需要依賴遊戲設定的薄包裝（例如 `COOKIE_SECRET`、`SECURE_COOKIES`、`MAX_BODY_BYTES`）仍留在各遊戲；共用模組不讀取任何遊戲的環境設定。
 

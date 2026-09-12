@@ -16,7 +16,7 @@ for (const directory of ["src", "bin", "public", "seed", "scripts", "migrations"
     if (entry.name.endsWith(".ts")) {
       const code = fs.readFileSync(source, "utf8")
         .replaceAll(/from "([^"]+)\.ts"/gu, 'from "$1.mjs"');
-      fs.writeFileSync(target, stripTypeScriptTypes(code, { mode: "strip" }));
+      fs.writeFileSync(target, stripTypeScriptTypes(code, { mode: "strip" }).replaceAll(/[ \t]+$/gmu, ""));
     } else fs.copyFileSync(source, target);
   }
 }

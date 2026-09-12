@@ -4,6 +4,13 @@ function defaultError(status, code) {
   return httpError(status, code, code);
 }
 
+export const ACTION_ID_PATTERN = /^[A-Za-z0-9_-]{12,80}$/u;
+
+/** Client retry keys must be bounded and safe to use in logs and database queries. */
+export function isValidActionId(value) {
+  return typeof value === "string" && ACTION_ID_PATTERN.test(value);
+}
+
 export function httpError(status, code, message, details) {
   const error = new Error(message);
   Object.assign(error, { status, code, details });
